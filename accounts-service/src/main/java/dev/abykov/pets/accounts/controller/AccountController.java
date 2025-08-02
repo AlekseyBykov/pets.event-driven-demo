@@ -1,33 +1,25 @@
 package dev.abykov.pets.accounts.controller;
 
-import dev.abykov.pets.common.rabbitmq.dto.AccountMessage;
-import dev.abykov.pets.common.rabbitmq.config.RabbitMQConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import dev.abykov.pets.accounts.service.AccountService;
+import dev.abykov.pets.accounts.dto.AccountRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/accounts")
 public class AccountController {
 
-    private static final Logger LOG = LoggerFactory.getLogger(AccountController.class);
-
-    private final RabbitTemplate rabbitTemplate;
-
-    public AccountController(RabbitTemplate rabbitTemplate) {
-        this.rabbitTemplate = rabbitTemplate;
-    }
+    private final AccountService service;
 
     @PostMapping
-    public ResponseEntity<Void> createAccount(@RequestBody AccountMessage message) {
-        LOG.info("Sending message to RabbitMQ: {}", message);
-        rabbitTemplate.convertAndSend(
-                RabbitMQConfig.EXCHANGE,
-                RabbitMQConfig.ROUTING_KEY,
-                message
-        );
+    public ResponseEntity<Void> create(@RequestBody AccountRequest request) {
+        service.create(request);
+
         return ResponseEntity.ok().build();
     }
 }

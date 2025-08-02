@@ -15,6 +15,23 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - rabbitmq-net
+  
+  postgres:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./_initdb:/docker-entrypoint-initdb.d
+    networks:
+      - rabbitmq-net
   
   accounts-service:
     build:
@@ -27,7 +44,9 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
-  
+    networks:
+      - rabbitmq-net
+    
   message-service:
     build:
       context: ./message-service
@@ -39,3 +58,12 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+    networks:
+      - rabbitmq-net
+
+volumes:
+  pgdata:
+  
+networks:
+  rabbitmq-net:
+    driver: bridge
